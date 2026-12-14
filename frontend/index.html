@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudLink Detector — Cybersecurity Message &amp; URL Inspector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FraudLink Detector</h1>
+          <p class="brand-subtitle">Rule-Based Phishing &amp; Scam Analyzer</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div id="api-status-badge" class="status-pill status-checking" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Checking backend...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+    <section class="intro-banner">
+      <div class="intro-copy">
+        <span class="eyebrow">Safe Static Inspection</span>
+        <h2>Inspect suspicious chats and links before you click</h2>
+        <p>
+          Paste a WhatsApp, SMS, or social media message and/or a web link below.
+          Our Python Flask backend checks URL structure and scam wording using
+          <strong>rule-based cybersecurity checks</strong> without ever opening or visiting the link.
+        </p>
+      </div>
+      <div class="safety-pills">
+        <span class="info-chip">Never opens links</span>
+        <span class="info-chip">Rule-based analysis (Not ML)</span>
+        <span class="info-chip">No secrets in browser</span>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Input Form & Sample Demos -->
+      <section class="card input-card" aria-labelledby="scanner-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="scanner-heading">Threat Inspection Input</h2>
+            <p class="card-hint">Enter a suspicious URL, a message, or both.</p>
+          </div>
+          <button type="button" id="clear-btn" class="btn btn-ghost" title="Clear all inputs and results">
+            Clear
+          </button>
+        </div>
+
+        <form id="analyze-form" novalidate>
+          <div class="form-group">
+            <label for="url-input">
+              Suspicious URL
+              <span class="label-note">(Optional if message is provided)</span>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="url-input"
+                name="url"
+                placeholder="e.g. http://paypa1-secure-login.xyz/verify"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="2048"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="message-input">
+              Suspicious Message
+              <span class="label-note">(WhatsApp, SMS, Email, or Social Media)</span>
+            </label>
+            <textarea
+              id="message-input"
+              name="message"
+              rows="5"
+              placeholder="Paste the full message here, e.g. 'URGENT: Your bank account will be blocked! Verify KYC immediately at...'"
+              maxlength="10000"
+            ></textarea>
+            <div class="char-row">
+              <span id="char-counter" class="char-counter">0 / 10,000 characters</span>
+            </div>
+          </div>
+
+          <div id="error-banner" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="error-message">Something went wrong.</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="analyze-btn" class="btn btn-primary">
+              <span class="btn-spinner hidden" id="btn-spinner" aria-hidden="true"></span>
+              <span id="btn-label">Analyze Now</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="samples-section">
+          <div class="samples-header">
+            <h3>Demo Samples</h3>
+            <span>Click to fill &amp; test against backend</span>
+          </div>
+          <div class="sample-buttons">
+            <button type="button" class="sample-chip" data-sample="bank-kyc">
+              Fake Bank KYC SMS
+            </button>
+            <button type="button" class="sample-chip" data-sample="prize-shortlink">
+              WhatsApp Prize Shortlink
+            </button>
+            <button type="button" class="sample-chip" data-sample="fake-delivery">
+              Lookalike Parcel Link
+            </button>
+            <button type="button" class="sample-chip" data-sample="safe-wiki">
+              Official Reference Link
+            </button>
+          </div>
+        </div>
+
+        <details class="backend-config">
+          <summary>Backend API Settings</summary>
+          <div class="config-body">
+            <label for="api-url-input">Flask API Base URL</label>
+            <div class="config-row">
+              <input
+                type="url"
+                id="api-url-input"
+                placeholder="http://127.0.0.1:5000"
+                spellcheck="false"
+              />
+              <button type="button" id="save-api-btn" class="btn btn-secondary">Apply</button>
+            </div>
+            <p class="config-hint">
+              Defaults to <code>http://127.0.0.1:5000</code> for local testing. Change this later to your Render URL after deployment.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Right Column: Results Panel -->
+      <section class="card results-card" aria-labelledby="results-heading" aria-live="polite">
+        <div class="card-header">
+          <div>
+            <h2 id="results-heading">Analysis Report</h2>
+            <p class="card-hint">Real-time output from the Flask rule-based engine</p>
+          </div>
+          <span id="analysis-type-tag" class="meta-tag hidden">Rule-Based Engine</span>
+        </div>
+
+        <!-- Empty Initial State -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <path d="M11 8v3l2 2" />
+            </svg>
+          </div>
+          <h3>Ready to Scan</h3>
+          <p>
+            Submit a suspicious message or URL on the left—or click any Demo Sample—to inspect
+            warning indicators, risk score, and safety tips.
+          </p>
+        </div>
+
+        <!-- Loading Skeleton State -->
+        <div id="loading-state" class="loading-state hidden">
+          <div class="pulse-ring" aria-hidden="true"></div>
+          <h3>Analyzing Threat Signals...</h3>
+          <p>Checking domain patterns, deceptive keywords, and scam phrasing safely without opening the link.</p>
+        </div>
+
+        <!-- Populated Results State -->
+        <div id="results-content" class="results-content hidden">
+          <div id="verdict-banner" class="verdict-banner">
+            <div class="verdict-main">
+              <span id="risk-badge" class="risk-badge">Risk Level</span>
+              <h3 id="verdict-title" class="verdict-title">Verdict</h3>
+              <p id="verdict-explanation" class="verdict-explanation"></p>
+            </div>
+
+            <div class="score-widget" aria-label="Risk score">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+                <circle id="score-ring-progress" class="score-ring-fg" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="score-center">
+                <span id="score-value" class="score-number">0</span>
+                <span class="score-max">/ 100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspected URLs (Plain text, never clickable!) -->
+          <div id="urls-block" class="result-section hidden">
+            <div class="section-title-row">
+              <h4>Inspected URLs (Non-Clickable for Safety)</h4>
+            </div>
+            <ul id="analyzed-urls-list" class="url-list"></ul>
+          </div>
+
+          <!-- Detected Suspicious Indicators -->
+          <div class="result-section">
+            <div class="section-title-row">
+              <h4>Detected Suspicious Indicators</h4>
+              <span id="indicator-count" class="count-pill">0 found</span>
+            </div>
+            <ul id="indicators-list" class="indicators-list"></ul>
+          </div>
+
+          <!-- Safety Recommendations -->
+          <div class="result-section">
+            <div class="section-title-row">
+              <h4>Safety Recommendations</h4>
+            </div>
+            <ul id="recommendations-list" class="recommendations-list"></ul>
+          </div>
+
+          <!-- Honest Disclaimer -->
+          <div class="disclaimer-box">
+            <strong>Important Safety Note:</strong>
+            <span id="disclaimer-text"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>FraudLink Detector &bull; Educational Cybersecurity Project</span>
+      <span>Rule-Based Analysis (Not Machine Learning) &bull; Never guarantees 100% safety</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
