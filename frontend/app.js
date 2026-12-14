@@ -8,7 +8,7 @@
 (() => {
   "use strict";
 
-  const DEFAULT_API_BASE = "http://127.0.0.1:5000";
+  const DEFAULT_API_BASE = "https://fraudlinkdetector.onrender.com";
   const STORAGE_KEY = "fraudlink_api_base";
   const RING_CIRCUMFERENCE = 2 * Math.PI * 50; // matches r="50" in index.html
 
